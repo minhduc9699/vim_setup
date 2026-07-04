@@ -38,12 +38,14 @@ This project is a comprehensive **Dotfiles** repository designed to provision a 
 - **Prompt**: MUST use Powerlevel10k for a fast, informative prompt.
 - **Performance**: MUST optimize startup time (e.g., lazy-loading NVM).
 - **Productivity**: MUST include autosuggestions, syntax highlighting, and history search.
+- **Navigation Tools**: SHOULD include zoxide, eza, and yazi for faster terminal workflows.
 - **Compatibility**: MUST be compatible with standard POSIX commands.
 
 #### 2.1.4 Terminal Multiplexer (Tmux)
 - **Navigation**: MUST use Vim-style keybindings for pane navigation.
 - **Clipboard**: MUST integrate with the system clipboard (pbcopy).
 - **Session Management**: MUST support session saving and restoration (Resurrect).
+- **Project Sessions**: SHOULD support project jumps through sesh and zoxide.
 - **Visuals**: MUST support TrueColor and undercurls.
 
 ### 2.2 Non-Functional Requirements
@@ -63,7 +65,7 @@ This project is a comprehensive **Dotfiles** repository designed to provision a 
 - **System**: macOS, Xcode CLI Tools.
 - **Package Managers**: Homebrew, npm.
 - **Fonts**: Nerd Fonts (MesloLGS NF recommended).
-- **Tools**: Neovim 0.9+, Tmux 3.2+, Zsh 5.8+, Git, Node.js.
+- **Tools**: Neovim 0.11+, Tmux 3.2+, Zsh 5.8+, Git, Node.js, zoxide, sesh, eza, delta, yazi.
 
 ## 3. Success Metrics
 

@@ -53,7 +53,7 @@ set complete+=kspell
 set diffopt+=vertical
 
 " Copy to clipboard
-set clipboard=unnamed
+set clipboard=unnamedplus
 
 set lazyredraw
 set termguicolors
@@ -66,8 +66,16 @@ set formatoptions-=t " do not automatically wrap text when typing
 " markdown setting
 set conceallevel=0
 
+if filereadable(expand("~/.vimrc.bundles"))
+  source ~/.vimrc.bundles
+endif
+
 let g:quantum_italics=1
-colorscheme quantum
+try
+  colorscheme tokyonight-storm
+catch /^Vim\%((\a\+)\)\=:E185/
+  colorscheme quantum
+endtry
 
 filetype plugin indent on
 
@@ -75,10 +83,6 @@ filetype plugin indent on
 " Also switch on highlighting the last used search pattern.
 if (&t_Co > 2 || has("gui_running")) && !exists("syntax_on")
   syntax on
-endif
-
-if filereadable(expand("~/.vimrc.bundles"))
-  source ~/.vimrc.bundles
 endif
 
 augroup vimrcEx
@@ -112,13 +116,7 @@ au BufRead,BufNewFile .sequelizerc setlocal filetype=javascript
 " When the type of shell script is /bin/sh, assume a POSIX-compatible
 " shell for syntax highlighting purposes.
 let g:is_posix = 1
-let g:rainbow_active = 1
-let g:rainbow_conf = {
-	\	'separately': {
-  \   '*': {},
-	\		'nerdtree': 0,
-	\	}
-	\}
+" Rainbow delimiters and indent guides are configured in Lua.
 let g:surround_no_mappings = 1
 xmap <Leader>s   <Plug>VSurround
 " Use tab with text block
@@ -157,7 +155,7 @@ let g:NERDTreeGitStatusPorcelainVersion=1
 let g:NERDTreeMinimalMenu=1
 
 " TAGBAR key binding
-let g:Tlist_Ctags_Cmd='/usr/local/Cellar/ctags/5.8_1/bin/ctags'
+let g:Tlist_Ctags_Cmd='ctags'
 nmap <Leader>mm :TagbarToggle<CR>
 
 
@@ -206,7 +204,7 @@ endfunction
 
 " Lightline
 let g:lightline = {
-      \ 'colorscheme': 'quantum',
+      \ 'colorscheme': 'tokyonight',
       \ 'active': {
       \   'left': [ [ 'mode', 'paste' ],
       \             [ 'fileicon', 'filename', 'readonly', 'modified' ] ],

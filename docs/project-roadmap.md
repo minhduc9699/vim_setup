@@ -5,12 +5,14 @@
 - [x] **Plugin Refresh**: Replace `fzf` with `Telescope`, `gitgutter` with `gitsigns`.
 - [x] **Shell Optimization**: Lazy-load NVM for faster Zsh startup.
 - [x] **Documentation**: Update README and establish PDR/Architecture docs.
+- [x] **macOS/WSL Parity**: Port WSL-era shell, tmux, and Neovim improvements back to root macOS config.
+- [x] **Installer Refresh**: Make macOS installer idempotent and add modern helper tools.
 
 ## Phase 2: Refinement & Standardization
 - [ ] **Lua Migration**: Move more logic from `vimrc` to Lua modules (e.g., options, mappings).
-- [ ] **Installer Improvements**: Add support for Linux (Ubuntu/Arch).
+- [ ] **Installer Improvements**: Add support for Linux (Ubuntu/Arch) outside the isolated WSL config.
 - [ ] **Testing**: Add automated tests for the installation script (Docker-based).
-- [ ] **Theme consistency**: Unified theme configuration across all tools.
+- [x] **Theme consistency**: Tokyo Night applied to Neovim and Tmux, with fallback before plugin install.
 
 ## Phase 3: Advanced Features
 - [ ] **Debug Adapter Protocol (DAP)**: Implement debugging support within Neovim.

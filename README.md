@@ -13,17 +13,20 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 *   **TreeSitter**: Advanced AST-based syntax highlighting and indentation.
 *   **Fuzzy Finding**: `Telescope` for lightning-fast file, text, and buffer search.
 *   **Git Integration**: `gitsigns.nvim` for diffs and `lazygit` integration.
+*   **Formatting**: `conform.nvim` for manual Prettier, Black, rustfmt, and Stylua formatting.
+*   **Editing Polish**: Auto-pairs, rainbow delimiters, and modern indent guides.
 *   **Key Hints**: `which-key.nvim` popup ensures you never forget a keybinding.
 
 ### ⚡ Optimized Zsh
 *   **Performance**: NVM lazy-loading (~300ms faster startup).
 *   **Theme**: Powerlevel10k with instant prompt and git status.
-*   **Productivity**: Autosuggestions, syntax highlighting, and `fzf` history search.
+*   **Productivity**: Autosuggestions, syntax highlighting, `fzf`, `zoxide`, `eza`, and `yazi`.
 
 ### 🖥️ Power Tmux
 *   **Workflow**: Vim-style navigation (`h`, `j`, `k`, `l`) and copy mode.
-*   **Visuals**: TrueColor (24-bit), undercurl support, and status line integration.
-*   **Persistence**: Auto-save and restore sessions via `tmux-resurrect`.
+*   **Visuals**: Tokyo Night, TrueColor (24-bit), undercurl support, and status line integration.
+*   **Persistence**: Auto-save and restore sessions via `tmux-resurrect` and `tmux-continuum`.
+*   **Sessions**: `sesh`, `zoxide`, `tmux-fzf`, and `tmux-thumbs` for fast project/session navigation.
 
 ---
 
@@ -59,7 +62,9 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 4.  **Install Language Servers**:
     LSP servers are managed via Mason.
     ```vim
-    :MasonInstall tsserver html cssls jsonls
+    :MasonInstall typescript-language-server html-lsp css-lsp json-lsp python-lsp-server rust-analyzer
+    :MasonInstall prettier black rustfmt stylua
+    :TSInstallMissing
     ```
 
 ## Quick Start Guide
@@ -80,9 +85,10 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 | Hover Documentation | `K` | Like `man` pages |
 | Rename Symbol | `<Leader>rn` | **R**e**n**ame |
 | Code Actions | `<Leader>ca` | **C**ode **A**ction |
-| Format Code | `<Leader>f` | **F**ormat |
+| Format Code | `<Leader>cf` | **C**ode **F**ormat |
 | **Git** | | |
 | LazyGit Interface | `<Leader>gg` | **G**it **G**ui |
+| Conflict Diff | `<Leader>gd` | **G**it **D**iff |
 | Next Hunk | `]c` | |
 | Prev Hunk | `[c` | |
 | **Window/Buffer** | | |
@@ -96,6 +102,9 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 *   **Split Vertical**: `Prefix + |`
 *   **Split Horizontal**: `Prefix + -`
 *   **Navigate Panes**: `Prefix + h/j/k/l`
+*   **Project Session**: `Prefix + o` (`sesh` + `zoxide`)
+*   **Switch Session**: `Prefix + f` (`tmux-fzf`)
+*   **Install Tmux Plugins**: `Prefix + I`
 
 ## Configuration Structure
 
@@ -111,9 +120,12 @@ The configuration is modular to allow easy maintenance and upgrades.
 │       ├── treesitter-config.lua # Syntax highlighting
 │       ├── completion.lua        # nvim-cmp & snippets
 │       ├── telescope-config.lua  # Fuzzy finder setup
-│       └── ... (gitsigns, bufferline, whichkey)
+│       └── ... (formatting, autopairs, gitsigns, bufferline, whichkey)
 ├── zshrc                  # Zsh configuration
-└── tmux.conf              # Tmux configuration
+├── tmux.conf              # Tmux configuration
+└── tmux/                  # Tmux helper scripts and plugin overrides
+    ├── netspeed.sh        # macOS network speed widget
+    └── tokyo-night.tmux   # Tokyo Night status override
 ```
 
 ## Customization

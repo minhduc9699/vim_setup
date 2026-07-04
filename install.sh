@@ -1,139 +1,190 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Utils
-function is_installed {
-  # set to 1 initially
-  local return_=1
-  # set to 0 if not found
-  type $1 >/dev/null 2>&1 || { local return_=0;  }
-  # return
-  echo "$return_"
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+
+is_installed() {
+  command -v "$1" >/dev/null 2>&1
 }
 
-function install_macos {
-  if [[ $OSTYPE != darwin* ]]; then
+info() {
+  printf '\n==> %s\n' "$1"
+}
+
+backup_path() {
+  local target="$1"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    mkdir -p "$BACKUP_DIR"
+    mv "$target" "$BACKUP_DIR/"
+  fi
+}
+
+link_file() {
+  local source="$1"
+  local target="$2"
+  backup_path "$target"
+  ln -s "$source" "$target"
+}
+
+brew_install() {
+  local formula="$1"
+  local binary="${2:-$1}"
+
+  if is_installed "$binary"; then
     return
   fi
-  echo "MacOS detected"
-  xcode-select --install
 
-  if [ "$(is_installed brew)" == "0" ]; then
-    echo "Installing Homebrew"
-    /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+  if brew list --formula "$formula" >/dev/null 2>&1; then
+    return
   fi
 
-  if [ $TERM_PROGRAM != "iTerm.app" ]; then
-    echo "Installing iTerm2"
-    brew tap caskroom/cask
-    brew cask install iterm2
+  info "Installing ${formula}"
+  brew install "$formula"
+}
+
+install_homebrew() {
+  if is_installed brew; then
+    return
   fi
 
-  if [ "$(is_installed zsh)" == "0" ]; then
-    echo "Installing zsh"
-    brew install zsh zsh-completions
-  fi
+  info "Installing Homebrew"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-  if [ "$(is_installed ag)" == "0" ]; then
-    echo "Installing The silver searcher"
-    brew install the_silver_searcher
-  fi
-
-  if [ "$(is_installed fzf)" == "0" ]; then
-    echo "Installing fzf"
-    brew install fzf
-  fi
-
-  if [ "$(is_installed tmux)" == "0" ]; then
-    echo "Installing tmux"
-    brew install tmux
-    echo "Installing reattach-to-user-namespace"
-    brew install reattach-to-user-namespace
-    echo "Installing tmux-plugin-manager"
-    git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-  fi
-
-  if [ "$(is_installed git)" == "0" ]; then
-    echo "Installing Git"
-    brew install git
-  fi
-
-  if [ "$(is_installed node)" == "0" ]; then
-    echo "Installing Node"
-    brew install node
-  fi
-
-  if [ "$(is_installed nvim)" == "0" ]; then
-    echo "Install neovim"
-    brew install neovim
-    if [ "$(is_installed pip3)" == "1" ]; then
-      pip3 install neovim --upgrade
-    fi
+  if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
   fi
 }
 
-function backup {
-  echo "Backing up dotfiles"
-  local current_date=$(date +%s)
-  local backup_dir=dotfiles_$current_date
+install_macos_packages() {
+  if [[ "${OSTYPE:-}" != darwin* ]]; then
+    printf 'This installer is for macOS only.\n' >&2
+    exit 1
+  fi
 
-  mkdir ~/$backup_dir
+  install_homebrew
 
-  mv ~/.zshrc ~/$backup_dir/.zshrc
-  mv ~/.tmux.conf ~/$backup_dir/.tmux.conf
-  mv ~/.vim ~/$backup_dir/.vim
-  mv ~/.vimrc ~/$backup_dir/.vimrc
-  mv ~/.vimrc.bundles ~/$backup_dir/.vimrc.bundles
+  brew_install zsh zsh
+  brew_install bash bash
+  brew_install zsh-completions _brew
+  brew_install the_silver_searcher ag
+  brew_install fzf fzf
+  brew_install tmux tmux
+  brew_install git git
+  brew_install node node
+  brew_install neovim nvim
+  brew_install lazygit lazygit
+  brew_install ripgrep rg
+  brew_install fd fd
+  brew_install zoxide zoxide
+  brew_install sesh sesh
+  brew_install eza eza
+  brew_install git-delta delta
+  brew_install yazi yazi
+  brew_install universal-ctags ctags
 }
 
-function link_dotfiles {
-  echo "Linking dotfiles"
+install_oh_my_zsh() {
+  if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    info "Installing Oh My Zsh"
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
+      "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  fi
 
-  ln -s $(pwd)/zshrc ~/.zshrc
-  ln -s $(pwd)/tmux.conf ~/.tmux.conf
-  ln -s $(pwd)/vim ~/.vim
-  ln -s $(pwd)/vimrc ~/.vimrc
-  ln -s $(pwd)/vimrc.bundles ~/.vimrc.bundles
+  local custom="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+  mkdir -p "$custom/plugins" "$custom/themes"
 
-  #echo "Installing oh-my-zsh"
-  #sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
-#
-  #if [ ! -d "$ZSH/custom/plugins/zsh-autosuggestions" ]; then
-    #echo "Installing zsh-autosuggestions"
-    #git clone git://github.com/zsh-users/zsh-autosuggestions $ZSH/custom/plugins/zsh-autosuggestions
-  #fi
-
-  curl -fLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-
-  rm -rf $HOME/.config/nvim/init.vim
-  rm -rf $HOME/.config/nvim
-  mkdir -p ${XDG_CONFIG_HOME:=$HOME/.config}
-  ln -s $(pwd)/vim $XDG_CONFIG_HOME/nvim
-  ln -s $(pwd)/vimrc $XDG_CONFIG_HOME/nvim/init.vim
+  [ -d "$custom/themes/powerlevel10k" ] || \
+    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$custom/themes/powerlevel10k"
+  [ -d "$custom/plugins/zsh-autosuggestions" ] || \
+    git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions "$custom/plugins/zsh-autosuggestions"
+  [ -d "$custom/plugins/zsh-syntax-highlighting" ] || \
+    git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting.git "$custom/plugins/zsh-syntax-highlighting"
 }
 
-while test $# -gt 0; do 
-  case "$1" in
-    --help)
-      echo "Help"
-      exit
-      ;;
-    --macos)
-      install_macos
-      backup
-      link_dotfiles
-      zsh
-      source ~/.zshrc
-      exit
-      ;;
-    --backup)
-      backup
-      exit
-      ;;
-    --dotfiles)
-      link_dotfiles
-      exit
-      ;;
-  esac
+install_tmux_plugins() {
+  info "Installing tmux plugin manager"
+  [ -d "$HOME/.tmux/plugins/tpm" ] || \
+    git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+}
 
-  shift
-done
+install_vim_plug() {
+  info "Installing vim-plug"
+  curl -fLo "$DOTFILES_DIR/vim/autoload/plug.vim" --create-dirs \
+    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+}
+
+configure_delta() {
+  if ! is_installed delta; then
+    return
+  fi
+
+  info "Configuring git-delta"
+  git config --global core.pager "delta"
+  git config --global interactive.diffFilter "delta --color-only"
+  git config --global delta.navigate true
+  git config --global delta.side-by-side true
+  git config --global delta.line-numbers true
+}
+
+link_dotfiles() {
+  info "Linking dotfiles"
+
+  link_file "$DOTFILES_DIR/zshrc" "$HOME/.zshrc"
+  link_file "$DOTFILES_DIR/tmux.conf" "$HOME/.tmux.conf"
+  mkdir -p "$HOME/.tmux"
+  [ -f "$DOTFILES_DIR/tmux/netspeed.sh" ] && ln -sfn "$DOTFILES_DIR/tmux/netspeed.sh" "$HOME/.tmux/netspeed.sh"
+  if [ -d "$HOME/.tmux/plugins/tokyo-night-tmux" ] && [ -f "$DOTFILES_DIR/tmux/tokyo-night.tmux" ]; then
+    ln -sfn "$DOTFILES_DIR/tmux/tokyo-night.tmux" \
+      "$HOME/.tmux/plugins/tokyo-night-tmux/tokyo-night.tmux"
+  fi
+  link_file "$DOTFILES_DIR/vim" "$HOME/.vim"
+  link_file "$DOTFILES_DIR/vimrc" "$HOME/.vimrc"
+  link_file "$DOTFILES_DIR/vimrc.bundles" "$HOME/.vimrc.bundles"
+
+  # Keep ~/.p10k.zsh user-owned. This repo links shell config, not prompt choices.
+
+  backup_path "$HOME/.config/nvim"
+  mkdir -p "$HOME/.config/nvim"
+  ln -s "$DOTFILES_DIR/vimrc" "$HOME/.config/nvim/init.vim"
+  ln -s "$DOTFILES_DIR/vim/lua" "$HOME/.config/nvim/lua"
+  ln -s "$DOTFILES_DIR/vim/colors" "$HOME/.config/nvim/colors"
+  ln -s "$DOTFILES_DIR/vim/autoload" "$HOME/.config/nvim/autoload"
+  [ -d "$DOTFILES_DIR/vim/queries" ] && ln -s "$DOTFILES_DIR/vim/queries" "$HOME/.config/nvim/queries"
+  [ -d "$DOTFILES_DIR/vim/spell" ] && ln -s "$DOTFILES_DIR/vim/spell" "$HOME/.config/nvim/spell"
+}
+
+install_macos() {
+  install_macos_packages
+  install_oh_my_zsh
+  install_tmux_plugins
+  install_vim_plug
+  configure_delta
+  link_dotfiles
+
+  info "Done"
+  printf 'Next: nvim +PlugInstall\n'
+  printf 'Then in tmux: press prefix + I to install TPM plugins.\n'
+}
+
+usage() {
+  printf 'Usage: ./install.sh [--macos|--backup|--dotfiles|--help]\n'
+}
+
+case "${1:---help}" in
+  --macos) install_macos ;;
+  --backup)
+    info "Backing up existing dotfiles"
+    backup_path "$HOME/.zshrc"
+    backup_path "$HOME/.tmux.conf"
+    backup_path "$HOME/.vim"
+    backup_path "$HOME/.vimrc"
+    backup_path "$HOME/.vimrc.bundles"
+    backup_path "$HOME/.config/nvim"
+    ;;
+  --dotfiles) link_dotfiles ;;
+  --help) usage ;;
+  *) usage; exit 1 ;;
+esac

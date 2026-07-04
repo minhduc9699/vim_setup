@@ -1,100 +1,68 @@
--- Treesitter configuration
--- Provides AST-based syntax highlighting and code understanding
+-- Treesitter configuration for nvim-treesitter `main`.
 
--- Neovim 0.11+ uses vim.treesitter for most functionality
--- nvim-treesitter plugin provides additional features
-
-local ok, ts_config = pcall(require, 'nvim-treesitter.config')
+local ok, ts = pcall(require, 'nvim-treesitter')
 if not ok then
-  -- Fallback: try nvim-treesitter.configs (older API)
-  ok, ts_config = pcall(require, 'nvim-treesitter.configs')
-end
-
-if ok and ts_config.setup then
-  ts_config.setup({
-    -- ============================================================
-    -- PARSER INSTALLATION
-    -- ============================================================
-
-    -- Languages to install parsers for
-    ensure_installed = {
-      -- Web development
-      "javascript", "typescript", "tsx", "json",
-      "html", "css", "scss",
-
-      -- Neovim config
-      "lua", "vim", "vimdoc",
-
-      -- Documentation
-      "markdown", "markdown_inline",
-
-      -- Scripting
-      "bash",
-    },
-
-    -- Install parsers synchronously (only applied to `ensure_installed`)
-    sync_install = false,
-
-    -- Automatically install missing parsers when entering buffer
-    auto_install = true,
-
-    -- ============================================================
-    -- SYNTAX HIGHLIGHTING
-    -- ============================================================
-
-    highlight = {
-      enable = true,  -- Enable treesitter highlighting
-
-      -- Disable for very large files (performance)
-      disable = function(lang, buf)
-        local max_filesize = 100 * 1024 -- 100 KB
-        local ok_stat, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
-        if ok_stat and stats and stats.size > max_filesize then
-          return true
-        end
-      end,
-
-      -- Don't use additional vim regex highlighting (treesitter is enough)
-      additional_vim_regex_highlighting = false,
-    },
-
-    -- ============================================================
-    -- INDENTATION
-    -- ============================================================
-
-    indent = {
-      enable = true,
-      -- Disable for languages where treesitter indent causes issues
-      disable = { "python", "yaml" },
-    },
-
-    -- ============================================================
-    -- INCREMENTAL SELECTION
-    -- ============================================================
-
-    incremental_selection = {
-      enable = true,
-      keymaps = {
-        init_selection = "gnn",    -- Start incremental selection
-        node_incremental = "grn",  -- Increment to next node
-        scope_incremental = "grc", -- Increment to scope
-        node_decremental = "grm",  -- Decrement to previous node
-      },
-    },
-  })
-else
-  -- Neovim 0.11+ native treesitter - just ensure parsers exist
-  -- The highlight integration works automatically
   vim.schedule(function()
-    print("nvim-treesitter: Using native Neovim treesitter support")
+    vim.notify('nvim-treesitter not found on runtimepath', vim.log.levels.WARN)
   end)
+  return
 end
 
--- ============================================================
--- FOLDING CONFIGURATION (based on treesitter)
--- ============================================================
+ts.setup({})
 
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-vim.opt.foldenable = false  -- Don't fold by default when opening files
-vim.opt.foldlevel = 99      -- High default fold level
+-- Exclude parsers Neovim already bundles to avoid parser/query mismatches.
+local ensure_installed = {
+  'javascript', 'typescript', 'tsx', 'json',
+  'html', 'css', 'scss',
+  'bash', 'yaml', 'python', 'sql',
+}
+
+local have = {}
+for _, lang in ipairs(ts.get_installed('parsers')) do
+  have[lang] = true
+end
+
+vim.api.nvim_create_user_command('TSInstallMissing', function()
+  local missing = {}
+  for _, lang in ipairs(ensure_installed) do
+    if not have[lang] then
+      table.insert(missing, lang)
+    end
+  end
+
+  if #missing > 0 then
+    ts.install(missing)
+  else
+    vim.notify('All configured treesitter parsers are installed')
+  end
+end, {})
+
+local max_filesize = 100 * 1024
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('treesitter_highlight', { clear = true }),
+  callback = function(args)
+    local buf = args.buf
+    local stat = vim.uv.fs_stat(vim.api.nvim_buf_get_name(buf))
+    if stat and stat.size > max_filesize then
+      return
+    end
+
+    local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+    if not lang then
+      return
+    end
+
+    local ok_query, query = pcall(vim.treesitter.query.get, lang, 'highlights')
+    if not ok_query or not query then
+      return
+    end
+
+    pcall(vim.treesitter.start, buf, lang)
+  end,
+})
+
+vim.opt.foldmethod = 'expr'
+vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+vim.opt.foldenable = false
+vim.opt.foldlevel = 99

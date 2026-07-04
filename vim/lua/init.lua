@@ -11,14 +11,21 @@ end
 
 -- Core
 safe_require('lsp-config')
+safe_require('conform-config')
 safe_require('completion')
+safe_require('autopairs-config')
 safe_require('treesitter-config')
 
 -- Git
 safe_require('gitsigns-config')
 safe_require('lazygit-config')
+safe_require('fugitive-config')
 
 -- UI/Navigation
 safe_require('telescope-config')
 safe_require('whichkey-config')
 safe_require('bufferline-config')
+safe_require('indent-blankline-config')
+
+-- Markdown
+safe_require('markdown-preview-config')

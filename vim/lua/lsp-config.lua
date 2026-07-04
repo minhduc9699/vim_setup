@@ -42,10 +42,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- ge - Show Diagnostics (was: CocList diagnostics)
     vim.keymap.set('n', 'ge', vim.diagnostic.setloclist, opts)
 
-    -- <Leader>f - Format Code (was: :Format)
-    vim.keymap.set('n', '<Leader>f', function()
-      vim.lsp.buf.format({ async = true })
-    end, opts)
+    -- Formatting lives on <Leader>cf in conform-config.lua. This avoids
+    -- colliding with the <Leader>f Telescope group and works without LSP.
 
     -- ============================================================
     -- STANDARD LSP KEYBINDINGS (bonus features)
@@ -127,8 +125,8 @@ vim.lsp.config.pylsp = {
   settings = {
     pylsp = {
       plugins = {
-        pycodestyle = { enabled = true, maxLineLength = 120 },
-        pyflakes = { enabled = true },
+        pycodestyle = { enabled = false, maxLineLength = 120 },
+        pyflakes = { enabled = false },
         pylint = { enabled = false },
       }
     }
