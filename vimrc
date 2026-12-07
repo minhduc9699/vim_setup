@@ -52,7 +52,7 @@ set complete+=kspell
 " Always use vertical diffs
 set diffopt+=vertical
 
-" Copy to clipboard
+" Copy to the native macOS clipboard.
 set clipboard=unnamedplus
 
 set lazyredraw
@@ -65,6 +65,19 @@ set formatoptions-=t " do not automatically wrap text when typing
 
 " markdown setting
 set conceallevel=0
+" indent-blankline.nvim (replaces Yggdroot/indentLine) draws guides + scope
+" without touching conceallevel, so the old markdown/conceal workaround is gone.
+" Filetype excludes and rainbow colors live in vim/lua/indent-blankline-config.lua.
+
+" Load plugins FIRST so their runtimepath (colorschemes, syntax files, etc.)
+" is available before we select/configure a colorscheme below. Otherwise
+" `colorscheme quantum` runs before vim-quantum is on the rtp and fails (E185),
+" which is why the scheme previously had to be copied into vim/colors/.
+" Configure preview before vim-plug loads its lifecycle autocommands.
+let g:mkdp_auto_start = 0
+let g:mkdp_auto_close = 0
+let g:mkdp_browser = 'open'
+let g:mkdp_echo_preview_url = 1
 
 if filereadable(expand("~/.vimrc.bundles"))
   source ~/.vimrc.bundles
@@ -99,6 +112,7 @@ augroup END
 autocmd BufEnter *.{js,jsx,ts,tsx} :syntax sync fromstart
 autocmd BufLeave *.{js,jsx,ts,tsx} :syntax sync clear
 autocmd VimEnter * if argc() > 0 | call lightline#update() | endif
+autocmd DiagnosticChanged * call lightline#update()
 
 " Go file config
 "au FileType go set noexpandtab
@@ -116,7 +130,8 @@ au BufRead,BufNewFile .sequelizerc setlocal filetype=javascript
 " When the type of shell script is /bin/sh, assume a POSIX-compatible
 " shell for syntax highlighting purposes.
 let g:is_posix = 1
-" Rainbow delimiters and indent guides are configured in Lua.
+" Rainbow brackets are now HiPhish/rainbow-delimiters.nvim (treesitter-based),
+" configured in vim/lua/indent-blankline-config.lua so it shares ibl's palette.
 let g:surround_no_mappings = 1
 xmap <Leader>s   <Plug>VSurround
 " Use tab with text block
@@ -180,7 +195,16 @@ nnoremap \ <cmd>Telescope live_grep<CR>
 map / <Plug>(easymotion-sn)
 
 function! MyFiletype()
-  return winwidth(0) > 70 ? strlen(&filetype) : ''
+  return winwidth(0) > 70 ? WebDevIconsGetFileTypeSymbol() : ''
+endfunction
+
+" LSP diagnostic counts, computed in vim/lua/lightline-lsp-status.lua
+function! LightlineLspErrors() abort
+  return v:lua.lightline_lsp_errors()
+endfunction
+
+function! LightlineLspWarnings() abort
+  return v:lua.lightline_lsp_warnings()
 endfunction
 
 function! LightLineFilename()
@@ -208,7 +232,7 @@ let g:lightline = {
       \ 'active': {
       \   'left': [ [ 'mode', 'paste' ],
       \             [ 'fileicon', 'filename', 'readonly', 'modified' ] ],
-      \   'right': [ [ 'lineinfo', 'percent'], ['fileformat', 'fileencoding'], ['gitbranch' ],
+      \   'right': [ [ 'lsp_errors', 'lsp_warnings' ], [ 'lineinfo', 'percent'], ['fileformat', 'fileencoding'], ['gitbranch' ],
       \              ]
       \ },
       \ 'inactive': {
@@ -220,7 +244,13 @@ let g:lightline = {
       \ 'component_function': {
       \   'gitbranch': 'gitbranch#name',
       \   'filename': 'LightLineFilename',
-      \   'fileicon': 'MyFiletype'
+      \   'fileicon': 'MyFiletype',
+      \   'lsp_errors': 'LightlineLspErrors',
+      \   'lsp_warnings': 'LightlineLspWarnings'
+      \ },
+      \ 'component_type': {
+      \   'lsp_errors': 'error',
+      \   'lsp_warnings': 'warning'
       \ },
       \ }
 

@@ -50,8 +50,8 @@ bufferline.setup({
   },
 })
 
--- Keybindings for buffer navigation
-vim.keymap.set('n', '<Tab>', ':BufferLineCycleNext<CR>', { noremap = true, silent = true, desc = 'Next buffer' })
-vim.keymap.set('n', '<S-Tab>', ':BufferLineCyclePrev<CR>', { noremap = true, silent = true, desc = 'Previous buffer' })
+-- Tab / Shift-Tab switch tab pages. Buffers still cycle with Neovim's built-in ]b / [b.
+vim.keymap.set('n', '<Tab>', '<cmd>tabnext<CR>', { silent = true, desc = 'Next tab' })
+vim.keymap.set('n', '<S-Tab>', '<cmd>tabprevious<CR>', { silent = true, desc = 'Previous tab' })
 vim.keymap.set('n', '<leader>bp', ':BufferLinePick<CR>', { noremap = true, silent = true, desc = 'Pick buffer' })
 vim.keymap.set('n', '<leader>bc', ':BufferLinePickClose<CR>', { noremap = true, silent = true, desc = 'Pick buffer to close' })

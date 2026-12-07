@@ -21,17 +21,24 @@ Plug 'tyrannicaltoucan/vim-quantum'
 Plug 'folke/tokyonight.nvim'
 " Plug 'neoclide/coc.nvim', {'branch': 'release'}  " Replaced by native LSP
 Plug 'kamykn/spelunker.vim'
-Plug 'lukas-reineke/indent-blankline.nvim'
-Plug 'HiPhish/rainbow-delimiters.nvim'
+Plug 'lukas-reineke/indent-blankline.nvim'  " indent guides + scope; config: vim/lua/indent-blankline-config.lua
+Plug 'HiPhish/rainbow-delimiters.nvim'  " treesitter rainbow brackets; palette shared with ibl in vim/lua/indent-blankline-config.lua
 Plug 'pangloss/vim-javascript'
 Plug 'leafgarland/typescript-vim'
 Plug 'peitalin/vim-jsx-typescript'
 Plug 'maxmellon/vim-jsx-pretty'
 Plug 'sheerun/vim-polyglot'
+" 'jparise/vim-graphql' removed: vim-polyglot already bundles it. Two copies put
+" two autoload/graphql.vim on the runtimepath; the standalone one (lacking
+" graphql#has_syntax_group) gets sourced first, so polyglot's after/syntax hits
+" E117 on .mjs/.js files. Keeping only polyglot resolves the conflict.
 Plug 'ryanoasis/vim-devicons'
 Plug 'APZelos/blamer.nvim'
 Plug 'weirongxu/plantuml-previewer.vim'
 Plug 'tyru/open-browser.vim'
+" Funcref installer runs inside Neovim, so it bypasses the nvm-wrapped yarn/node
+" shell functions that make a `cd app && yarn install` build hook fail with
+" `command not found: _load_nvm`. It fetches a prebuilt server binary instead.
 Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() } }
 
 " === Native LSP Stack ===
@@ -46,19 +53,23 @@ Plug 'L3MON4D3/LuaSnip'                " Snippet engine
 Plug 'saadparwaiz1/cmp_luasnip'        " Snippet completion
 
 " === Treesitter (AST-based syntax highlighting) ===
+" Pinned to `main`: the only branch supporting Neovim 0.12 (master is frozen at
+" 0.10/0.11). Compiles parsers via the `tree-sitter` CLI (in ~/.local/bin).
+" See vim/lua/treesitter-config.lua.
 Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'main', 'do': ':TSUpdate'}
 
 " === Git Integration ===
 Plug 'lewis6991/gitsigns.nvim'         " Better than gitgutter
 Plug 'kdheepak/lazygit.nvim'           " Optional: TUI git client
+Plug 'esmuellert/codediff.nvim'        " Side-by-side review of changed files/history; config: vim/lua/codediff-config.lua
 
 " === Modern Enhancements (Optional) ===
 Plug 'folke/which-key.nvim'            " Keybinding hints
 Plug 'nvim-telescope/telescope.nvim'   " Modern finder (coexists with fzf)
 Plug 'nvim-lua/plenary.nvim'           " Required by telescope
 Plug 'akinsho/bufferline.nvim'         " Better buffer tabs
-Plug 'windwp/nvim-autopairs'           " Auto-close brackets/quotes
-Plug 'stevearc/conform.nvim'           " Formatter runner
+Plug 'windwp/nvim-autopairs'           " Auto-close brackets/quotes (+nvim-cmp integration)
+Plug 'stevearc/conform.nvim'           " Formatter runner (prettier/black/rustfmt/stylua); config: vim/lua/conform-config.lua
 call plug#end()
 
 " Local config

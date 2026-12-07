@@ -28,16 +28,18 @@ Contains Neovim specific configurations, particularly Lua modules.
 
 - `vim/lua/`: Lua configuration files for modern Neovim plugins
   - `autopairs-config.lua`: Bracket/quote pairing and nvim-cmp integration
-  - `bufferline-config.lua`: Tab/buffer bar configuration
+  - `bufferline-config.lua`: Buffer bar and Tab/Shift-Tab tab-page navigation
+  - `codediff-config.lua`: Working-tree diff and file/repository history views
   - `completion.lua`: Autocompletion setup (nvim-cmp)
   - `conform-config.lua`: Manual formatter orchestration
   - `fugitive-config.lua`: Git conflict-resolution helpers
   - `gitsigns-config.lua`: Git integration in gutter
   - `indent-blankline-config.lua`: Indent guides and rainbow delimiters
-  - `init.lua`: Entry point for Lua configs (likely)
+  - `init.lua`: Entry point for Lua configs with guarded module loading
   - `lazygit-config.lua`: Integration with lazygit
   - `lsp-config.lua`: Language Server Protocol setup
-  - `markdown-preview-config.lua`: Markdown preview controls
+  - `lightline-lsp-status.lua`: Current-buffer error and warning counts for lightline
+  - `markdown-preview-config.lua`: Manual Markdown preview controls
   - `telescope-config.lua`: Fuzzy finder configuration
   - `treesitter-config.lua`: Syntax highlighting configuration
   - `whichkey-config.lua`: Keybinding helper
@@ -55,12 +57,18 @@ Documentation for the project.
 ### 1. Neovim Configuration
 The setup uses a hybrid approach with `vimrc` for core settings and Lua for plugin configuration.
 - **Plugin Manager**: `vim-plug`
+- **Runtime**: Neovim 0.12+ and tree-sitter CLI
 - **LSP**: Native LSP with `mason.nvim` and `nvim-lspconfig`
-- **Syntax**: `nvim-treesitter`
+- **Syntax**: `nvim-treesitter` main branch, automatic installation of missing configured parsers, and Neovim's bundled parsers
 - **Completion**: `nvim-cmp`
-- **File Finding**: `telescope.nvim`
+- **File Finding**: `telescope.nvim`, including hidden and ignored files except `node_modules/`, `.git/`, `dist/`, and `build/`
+- **Diff Review**: CodeDiff on `<Leader>dv`, current-file history on `<Leader>dh`, repository history on `<Leader>dH`
+- **Navigation**: Tab/Shift-Tab switch tab pages; Neovim's built-in `]b`/`[b` switch buffers
+- **Status Line**: Lightline error/warning counts refresh when diagnostics change
+- **Markdown**: Manual preview toggle/start/stop on `<Leader>mp`/`<Leader>mr`/`<Leader>ms`, using macOS `open`
 - **Formatting**: `conform.nvim` on `<Leader>cf`
 - **Theme**: Tokyo Night with Quantum fallback before plugin install
+- **Clipboard**: Native macOS clipboard via `unnamedplus`
 
 ### 2. Shell Configuration (Zsh)
 - **Framework**: Oh My Zsh
@@ -74,14 +82,22 @@ The setup uses a hybrid approach with `vimrc` for core settings and Lua for plug
 - **Features**: TrueColor support, undercurl support, vim-style navigation
 - **Plugins**: managed via TPM (Tmux Plugin Manager)
 - **Session Workflow**: Tokyo Night, sesh project jump, tmux-fzf session switch,
-  tmux-thumbs copy hints, resurrect/continuum persistence
-- **Custom Helpers**: `tmux/netspeed.sh` links to `~/.tmux/netspeed.sh`;
+  tmux-easy-motion navigation, resurrect/continuum persistence
+- **Pane and Window Styling**: Heavy borders with pane titles and active-pane indicators;
+  slanted window tabs applied after TPM loads the theme
+- **Status Bar**: PREFIX/COPY/SYNC mode indicator, one network widget, CPU/RAM,
+  and a rightmost 24-hour clock with five-second refresh
+- **Copy Navigation**: Prefix + Space, motion, hint enters easy-motion;
+  copy mode uses Space, motion, hint directly. `v` selects and `y` copies via `pbcopy`.
+- **Settings**: 5,000 history lines for new panes, four-second messages, focus events enabled
+- **Custom Helpers**: `tmux/netspeed.sh` links to `~/.tmux/netspeed.sh`,
+  `tmux/system-stats.sh` links to `~/.tmux/system-stats.sh`;
   `tmux/tokyo-night.tmux` overrides the installed Tokyo Night plugin entrypoint.
 
 ## Installation Workflow
 The `install.sh` script handles the setup process:
 1.  Detects macOS
-2.  Installs Homebrew and dependencies, including zoxide, sesh, eza, delta, yazi.
+2.  Installs Homebrew and dependencies, including tree-sitter CLI, zoxide, sesh, eza, delta, yazi. Installs or upgrades Neovim when the executable on PATH is below 0.12, then verifies compatibility.
 3.  Backs up existing configuration.
 4.  Symlinks dotfiles to home directory.
 5.  Leaves `~/.p10k.zsh` user-owned and unmanaged.

@@ -26,12 +26,33 @@ telescope.setup({
       },
     },
 
-    -- File ignore patterns
+    -- File ignore patterns (still applied even with no_ignore below)
     file_ignore_patterns = {
       'node_modules/',
       '.git/',
       'dist/',
       'build/',
+    },
+
+    -- rg: search hidden files and don't skip .gitignore'd files
+    vimgrep_arguments = {
+      'rg',
+      '--color=never',
+      '--no-heading',
+      '--with-filename',
+      '--line-number',
+      '--column',
+      '--smart-case',
+      '--hidden',
+      '--no-ignore',
+    },
+  },
+
+  pickers = {
+    find_files = {
+      -- fd: search hidden files and don't skip .gitignore'd files
+      hidden = true,
+      no_ignore = true,
     },
   },
 })

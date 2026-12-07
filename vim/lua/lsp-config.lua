@@ -42,8 +42,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- ge - Show Diagnostics (was: CocList diagnostics)
     vim.keymap.set('n', 'ge', vim.diagnostic.setloclist, opts)
 
-    -- Formatting lives on <Leader>cf in conform-config.lua. This avoids
-    -- colliding with the <Leader>f Telescope group and works without LSP.
+    -- <Leader>cf - Format Code: global (non-LSP-gated) keymap lives in
+    -- conform-config.lua, since a buffer-local block here only fires on
+    -- LspAttach and several formatted filetypes (e.g. lua/stylua) have no
+    -- LSP server configured at all.
 
     -- ============================================================
     -- STANDARD LSP KEYBINDINGS (bonus features)

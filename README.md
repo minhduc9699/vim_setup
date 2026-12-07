@@ -10,9 +10,11 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 *   **Hybrid Configuration**: Robust `vimrc` core with modern Lua modules.
 *   **Native LSP**: Full IDE features (Go to Definition, Hover, Refactor) via `mason.nvim` & `nvim-lspconfig`.
 *   **Intelligent Completion**: `nvim-cmp` with LuaSnip for snippet support.
-*   **TreeSitter**: Advanced AST-based syntax highlighting and indentation.
-*   **Fuzzy Finding**: `Telescope` for lightning-fast file, text, and buffer search.
-*   **Git Integration**: `gitsigns.nvim` for diffs and `lazygit` integration.
+*   **TreeSitter**: AST-based syntax highlighting, language injections, and folding with automatic parser installation.
+*   **Fuzzy Finding**: `Telescope` searches hidden and ignored files, excluding `node_modules/`, `.git/`, `dist/`, and `build/`.
+*   **Git Integration**: `gitsigns.nvim`, `lazygit`, and CodeDiff for working-tree changes and history.
+*   **Diagnostics**: Lightline shows error and warning counts for the current buffer.
+*   **Markdown Preview**: Manual browser preview with start, toggle, and stop controls.
 *   **Formatting**: `conform.nvim` for manual Prettier, Black, rustfmt, and Stylua formatting.
 *   **Editing Polish**: Auto-pairs, rainbow delimiters, and modern indent guides.
 *   **Key Hints**: `which-key.nvim` popup ensures you never forget a keybinding.
@@ -24,15 +26,18 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 
 ### 🖥️ Power Tmux
 *   **Workflow**: Vim-style navigation (`h`, `j`, `k`, `l`) and copy mode.
-*   **Visuals**: Tokyo Night, TrueColor (24-bit), undercurl support, and status line integration.
+*   **Visuals**: Tokyo Night, heavy pane borders with titles, slanted window tabs, TrueColor (24-bit), and undercurl support.
+*   **Status**: PREFIX/COPY/SYNC indicators, network and CPU/RAM widgets, and a rightmost 24-hour clock, refreshed every five seconds.
 *   **Persistence**: Auto-save and restore sessions via `tmux-resurrect` and `tmux-continuum`.
-*   **Sessions**: `sesh`, `zoxide`, `tmux-fzf`, and `tmux-thumbs` for fast project/session navigation.
+*   **Sessions**: `sesh`, `zoxide`, and `tmux-fzf` for fast project/session navigation.
+*   **Copy Navigation**: `tmux-easy-motion` jumps to hinted positions using Vim motions.
 
 ---
 
 ## Prerequisites
 
 *   **macOS** (Optimized for Apple Silicon/Intel Macs)
+*   **Neovim 0.12+** and **tree-sitter CLI** (installed by `./install.sh --macos`; older Neovim versions are upgraded to Homebrew's stable release)
 *   **iTerm2** (Recommended for proper font/color support)
 *   **Nerd Font** (Required for icons, e.g., [MesloLGS NF](https://github.com/romkatv/powerlevel10k#meslo-nerd-font-patched-for-powerlevel10k))
 
@@ -64,8 +69,15 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
     ```vim
     :MasonInstall typescript-language-server html-lsp css-lsp json-lsp python-lsp-server rust-analyzer
     :MasonInstall prettier black rustfmt stylua
-    :TSInstallMissing
     ```
+    Tree-sitter installs missing configured parsers in the background on startup.
+    Reopen the file or restart Neovim after the first installation completes.
+    Neovim's bundled parsers are reused rather than replaced.
+
+5.  **Preview Markdown**:
+    Press `<Leader>mp` to toggle the browser preview, `<Leader>mr` to start it,
+    or `<Leader>ms` to stop it. Preview does not start or close automatically
+    when entering or leaving a Markdown buffer. The browser uses macOS `open`.
 
 ## Quick Start Guide
 
@@ -89,22 +101,35 @@ A modern, high-performance configuration for **Neovim**, **Zsh**, and **Tmux**, 
 | **Git** | | |
 | LazyGit Interface | `<Leader>gg` | **G**it **G**ui |
 | Conflict Diff | `<Leader>gd` | **G**it **D**iff |
+| Working-tree Diff | `<Leader>dv` | **D**iff **V**iew |
+| Current File History | `<Leader>dh` | **D**iff **H**istory |
+| Repository History | `<Leader>dH` | |
 | Next Hunk | `]c` | |
 | Prev Hunk | `[c` | |
 | **Window/Buffer** | | |
 | Switch Window | `Ctrl-h/j/k/l` | Vim directions |
 | Close Buffer | `<Leader>bd` | **B**uffer **D**elete |
-| Next Buffer | `TAB` or `L` | |
-| Prev Buffer | `Shift-TAB` or `H` | |
+| Next Tab Page | `TAB` | |
+| Prev Tab Page | `Shift-TAB` | |
+| Next Buffer | `]b` | Neovim built-in |
+| Prev Buffer | `[b` | Neovim built-in |
+| **Markdown** | | |
+| Toggle Preview | `<Leader>mp` | **M**arkdown **P**review |
+| Start Preview | `<Leader>mr` | |
+| Stop Preview | `<Leader>ms` | |
 
 ### Tmux Basics
 *   **Prefix**: `Ctrl-Space` (Remapped from `Ctrl-b` for ergonomics)
-*   **Split Vertical**: `Prefix + |`
-*   **Split Horizontal**: `Prefix + -`
+*   **Split Vertical**: `Prefix + s` (side by side)
+*   **Split Horizontal**: `Prefix + S` (stacked)
 *   **Navigate Panes**: `Prefix + h/j/k/l`
 *   **Project Session**: `Prefix + o` (`sesh` + `zoxide`)
 *   **Switch Session**: `Prefix + f` (`tmux-fzf`)
 *   **Install Tmux Plugins**: `Prefix + I`
+*   **Reload Configuration**: `Prefix + r`
+*   **Easy-motion**: `Ctrl-Space`, then `Space`, then a Vim motion such as `w` or `b`, then the displayed hint. In copy mode, start with `Space` without the prefix.
+*   **Select and Copy**: In copy mode, `v` begins selection and `y` copies it to the macOS clipboard.
+*   **History and Focus**: New panes retain 5,000 history lines; messages display for four seconds and focus events are enabled. Reloading does not enlarge existing panes' history limits.
 
 ## Configuration Structure
 
@@ -125,6 +150,7 @@ The configuration is modular to allow easy maintenance and upgrades.
 ├── tmux.conf              # Tmux configuration
 └── tmux/                  # Tmux helper scripts and plugin overrides
     ├── netspeed.sh        # macOS network speed widget
+    ├── system-stats.sh    # macOS CPU/RAM status widget
     └── tokyo-night.tmux   # Tokyo Night status override
 ```
 
@@ -132,6 +158,7 @@ The configuration is modular to allow easy maintenance and upgrades.
 
 *   **Adding Vim Plugins**: Edit `vimrc.bundles` and add `Plug 'username/repo'`, then run `:PlugInstall`.
 *   **Modifying LSP**: Edit `vim/lua/lsp-config.lua` to add new language servers or change attach logic.
+*   **macOS Integration**: Native clipboard support and Tokyo Night with Quantum fallback remain configured in `vimrc`.
 *   **Shell Aliases**: Add your custom aliases to `zshrc`.
 
 ## Credits

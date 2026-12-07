@@ -11,15 +11,17 @@ end
 
 -- Core
 safe_require('lsp-config')
-safe_require('conform-config')
+safe_require('lightline-lsp-status') -- diagnostic counts exposed to vimrc's lightline config
+safe_require('conform-config') -- formatter runner; wired into lsp-config's <Leader>f keybind
 safe_require('completion')
-safe_require('autopairs-config')
+safe_require('autopairs-config') -- after completion: integrates with nvim-cmp
 safe_require('treesitter-config')
 
 -- Git
 safe_require('gitsigns-config')
 safe_require('lazygit-config')
 safe_require('fugitive-config')
+safe_require('codediff-config')
 
 -- UI/Navigation
 safe_require('telescope-config')

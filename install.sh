@@ -58,6 +58,29 @@ install_homebrew() {
   fi
 }
 
+neovim_is_supported() {
+  is_installed nvim && nvim --clean --headless \
+    '+lua os.exit(vim.fn.has("nvim-0.12") == 1 and 0 or 1)'
+}
+
+install_neovim() {
+  if neovim_is_supported; then
+    return
+  fi
+
+  info "Installing stable Neovim (0.12+)"
+  if brew list --formula neovim >/dev/null 2>&1; then
+    brew upgrade neovim
+  else
+    brew install neovim
+  fi
+
+  if ! neovim_is_supported; then
+    printf 'Neovim 0.12+ is required. Check for an older nvim earlier in PATH.\n' >&2
+    exit 1
+  fi
+}
+
 install_macos_packages() {
   if [[ "${OSTYPE:-}" != darwin* ]]; then
     printf 'This installer is for macOS only.\n' >&2
@@ -74,7 +97,8 @@ install_macos_packages() {
   brew_install tmux tmux
   brew_install git git
   brew_install node node
-  brew_install neovim nvim
+  install_neovim
+  brew_install tree-sitter-cli tree-sitter
   brew_install lazygit lazygit
   brew_install ripgrep rg
   brew_install fd fd
@@ -136,6 +160,7 @@ link_dotfiles() {
   link_file "$DOTFILES_DIR/tmux.conf" "$HOME/.tmux.conf"
   mkdir -p "$HOME/.tmux"
   [ -f "$DOTFILES_DIR/tmux/netspeed.sh" ] && ln -sfn "$DOTFILES_DIR/tmux/netspeed.sh" "$HOME/.tmux/netspeed.sh"
+  [ -f "$DOTFILES_DIR/tmux/system-stats.sh" ] && ln -sfn "$DOTFILES_DIR/tmux/system-stats.sh" "$HOME/.tmux/system-stats.sh"
   if [ -d "$HOME/.tmux/plugins/tokyo-night-tmux" ] && [ -f "$DOTFILES_DIR/tmux/tokyo-night.tmux" ]; then
     ln -sfn "$DOTFILES_DIR/tmux/tokyo-night.tmux" \
       "$HOME/.tmux/plugins/tokyo-night-tmux/tokyo-night.tmux"
